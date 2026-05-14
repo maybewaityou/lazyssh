@@ -55,10 +55,10 @@ func renderTagBadgesForList(tags []string) string {
 	parts := make([]string, 0, len(shown)+1)
 	for _, t := range shown {
 		// Light blue background chip, similar to details view.
-		parts = append(parts, fmt.Sprintf("[black:#5FAFFF] %s [-:-:-]", t))
+		parts = append(parts, fmt.Sprintf("[black:#7aa2f7] %s [-:-:-]", t))
 	}
 	if extra := len(tags) - len(shown); extra > 0 {
-		parts = append(parts, fmt.Sprintf("[#8A8A8A]+%d[-]", extra))
+		parts = append(parts, fmt.Sprintf("[#414868]+%d[-]", extra))
 	}
 	return strings.Join(parts, " ")
 }
@@ -91,10 +91,10 @@ func formatServerLine(s domain.Server) (primary, secondary string) {
 	}
 	fCol := cellPad(fGlyph, 2)
 	if isFwd {
-		fCol = "[#A0FFA0]" + fCol + "[-]"
+		fCol = "[#9ece6a]" + fCol + "[-]"
 	}
 	// Use a consistent color for alias; host/IP fixed width; then forwarding column
-	primary = fmt.Sprintf("%s [white::b]%-12s[-] [#AAAAAA]%-18s[-] %s [#888888]Last SSH: %s[-]  %s", icon, s.Alias, s.Host, fCol, humanizeDuration(s.LastSeen), renderTagBadgesForList(s.Tags))
+	primary = fmt.Sprintf("%s [#c0caf5::b]%-12s[-] [#565f89]%-18s[-] %s [#414868]Last SSH: %s[-]  %s", icon, s.Alias, s.Host, fCol, humanizeDuration(s.LastSeen), renderTagBadgesForList(s.Tags))
 	secondary = ""
 	return
 }

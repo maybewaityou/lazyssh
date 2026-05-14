@@ -300,7 +300,7 @@ func (t *tui) handlePingSelected() {
 					return
 				}
 				if up {
-					t.showStatusTempColor(fmt.Sprintf("Ping %s: UP (%s)", alias, dur), "#A0FFA0")
+					t.showStatusTempColor(fmt.Sprintf("Ping %s: UP (%s)", alias, dur), "#9ece6a")
 				} else {
 					t.showStatusTempColor(fmt.Sprintf("Ping %s: DOWN", alias), "#FF6B6B")
 				}
@@ -592,7 +592,7 @@ func (t *tui) showStatusTemp(msg string) {
 	if t.statusBar == nil {
 		return
 	}
-	t.showStatusTempColor(msg, "#A0FFA0")
+	t.showStatusTempColor(msg, "#9ece6a")
 }
 
 // showStatusTempColor displays a temporary colored message in the status bar and restores default text after 2s.

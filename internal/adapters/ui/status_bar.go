@@ -20,12 +20,12 @@ import (
 )
 
 func DefaultStatusText() string {
-	return "[white]↑↓[-] Navigate  • [white]Enter[-] SSH  • [white]f[-] Forward  • [white]x[-] Stop Forward  • [white]c[-] Copy SSH  • [white]a[-] Add  • [white]e[-] Edit  • [white]g[-] Ping  • [white]d[-] Delete  • [white]p[-] Pin/Unpin  • [white]/[-] Search  • [white]q[-] Quit"
+	return "[#7dcfff]↑↓[-] Navigate  • [#7dcfff]Enter[-] SSH  • [#7dcfff]f[-] Forward  • [#7dcfff]x[-] Stop Forward  • [#7dcfff]c[-] Copy SSH  • [#7dcfff]a[-] Add  • [#7dcfff]e[-] Edit  • [#7dcfff]g[-] Ping  • [#7dcfff]d[-] Delete  • [#7dcfff]p[-] Pin/Unpin  • [#7dcfff]/[-] Search  • [#7dcfff]q[-] Quit"
 }
 
 func NewStatusBar() *tview.TextView {
 	status := tview.NewTextView().SetDynamicColors(true)
-	status.SetBackgroundColor(tcell.Color235)
+	status.SetBackgroundColor(tcell.ColorDefault)
 	status.SetTextAlign(tview.AlignCenter)
 	status.SetText(DefaultStatusText())
 	return status

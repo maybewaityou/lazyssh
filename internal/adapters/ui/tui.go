@@ -76,14 +76,14 @@ func (t *tui) Run() error {
 }
 
 func (t *tui) initializeTheme() *tui {
-	tview.Styles.PrimitiveBackgroundColor = tcell.Color232
-	tview.Styles.ContrastBackgroundColor = tcell.Color235
-	tview.Styles.BorderColor = tcell.Color238
-	tview.Styles.TitleColor = tcell.Color250
-	tview.Styles.PrimaryTextColor = tcell.Color252
-	tview.Styles.TertiaryTextColor = tcell.Color245
-	tview.Styles.SecondaryTextColor = tcell.Color245
-	tview.Styles.GraphicsColor = tcell.Color238
+	tview.Styles.PrimitiveBackgroundColor = tcell.ColorDefault
+	tview.Styles.ContrastBackgroundColor = tcell.ColorDefault
+	tview.Styles.BorderColor = tcell.GetColor("#292e42")
+	tview.Styles.TitleColor = tcell.GetColor("#7dcfff")
+	tview.Styles.PrimaryTextColor = tcell.GetColor("#c0caf5")
+	tview.Styles.TertiaryTextColor = tcell.GetColor("#565f89")
+	tview.Styles.SecondaryTextColor = tcell.GetColor("#565f89")
+	tview.Styles.GraphicsColor = tcell.GetColor("#292e42")
 	return t
 }
 

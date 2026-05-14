@@ -41,8 +41,8 @@ func (sd *ServerDetails) build() {
 		SetBorder(true).
 		SetTitle(" Details ").
 		SetTitleAlign(tview.AlignCenter).
-		SetBorderColor(tcell.Color238).
-		SetTitleColor(tcell.Color250)
+		SetBorderColor(tcell.GetColor("#292e42")).
+		SetTitleColor(tcell.GetColor("#7dcfff"))
 }
 
 // renderTagChips builds colored tag chips for details view.
@@ -52,7 +52,7 @@ func renderTagChips(tags []string) string {
 	}
 	chips := make([]string, 0, len(tags))
 	for _, t := range tags {
-		chips = append(chips, fmt.Sprintf("[black:#5FAFFF] %s [-:-:-]", t))
+		chips = append(chips, fmt.Sprintf("[black:#7aa2f7] %s [-:-:-]", t))
 	}
 	return strings.Join(chips, " ")
 }
@@ -83,7 +83,7 @@ func (sd *ServerDetails) UpdateServer(server domain.Server) {
 	}
 
 	text := fmt.Sprintf(
-		"[::b]%s[-]\n\n[::b]Basic Settings:[-]\n  Host: [white]%s[-]\n  User: [white]%s[-]\n  Port: [white]%s[-]\n  Key:  [white]%s[-]\n  Tags: %s\n  Pinned: [white]%s[-]\n  Last SSH: %s\n  SSH Count: [white]%d[-]\n",
+		"[#7dcfff::b]%s[-]\n\n[#7dcfff::b]Basic Settings:[-]\n  Host: [#c0caf5]%s[-]\n  User: [#c0caf5]%s[-]\n  Port: [#c0caf5]%s[-]\n  Key:  [#c0caf5]%s[-]\n  Tags: %s\n  Pinned: [#c0caf5]%s[-]\n  Last SSH: %s\n  SSH Count: [#c0caf5]%d[-]\n",
 		aliasText, hostText, userText, portText,
 		serverKey, tagsText, pinnedStr,
 		lastSeen, server.SSHCount)
@@ -197,13 +197,13 @@ func (sd *ServerDetails) UpdateServer(server domain.Server) {
 
 	// Build advanced settings text without group labels for cleaner display
 	hasAdvanced := false
-	advancedText := "\n[::b]Advanced Settings:[-]\n"
+	advancedText := "\n[#7dcfff::b]Advanced Settings:[-]\n"
 
 	for _, group := range groups {
 		for _, field := range group.fields {
 			if field.value != "" {
 				hasAdvanced = true
-				advancedText += fmt.Sprintf("  %s: [white]%s[-]\n", field.name, field.value)
+				advancedText += fmt.Sprintf("  %s: [#c0caf5]%s[-]\n", field.name, field.value)
 			}
 		}
 	}
@@ -213,7 +213,7 @@ func (sd *ServerDetails) UpdateServer(server domain.Server) {
 	}
 
 	// Commands list
-	text += "\n[::b]Commands:[-]\n  Enter: SSH connect\n  f: Port forward\n  x: Stop forwarding\n  c: Copy SSH command\n  g: Ping server\n  r: Refresh list\n  a: Add new server\n  e: Edit entry\n  t: Edit tags\n  d: Delete entry\n  p: Pin/Unpin"
+	text += "\n[#7dcfff::b]Commands:[-]\n  Enter: SSH connect\n  f: Port forward\n  x: Stop forwarding\n  c: Copy SSH command\n  g: Ping server\n  r: Refresh list\n  a: Add new server\n  e: Edit entry\n  t: Edit tags\n  d: Delete entry\n  p: Pin/Unpin"
 
 	sd.TextView.SetText(text)
 }
