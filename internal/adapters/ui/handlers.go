@@ -226,7 +226,7 @@ func (t *tui) handleServerConnect() {
 		t.app.Suspend(func() {
 			_ = t.serverService.SSH(server.Alias)
 		})
-		t.refreshServerList()
+		t.app.Stop()
 	}
 }
 
