@@ -4,7 +4,7 @@ set -euo pipefail
 
 BINARY_NAME="lazyssh"
 OUTPUT_DIR="./bin"
-DEPLOY_DIR="$HOME/Desktop/MeePwn/tools"
+DEPLOY_DIR="$HOME/tools"
 
 # Colors
 GREEN='\033[0;32m'
@@ -24,8 +24,8 @@ make build
 # Deploy
 echo -e "\n📦 ${BLUE}复制二进制文件到工具目录...${NC}"
 if [ ! -d "${DEPLOY_DIR}" ]; then
-    echo -e "${YELLOW}目标目录 ${DEPLOY_DIR} 不存在，已创建${NC}"
-    mkdir -p "${DEPLOY_DIR}"
+  echo -e "${YELLOW}目标目录 ${DEPLOY_DIR} 不存在，已创建${NC}"
+  mkdir -p "${DEPLOY_DIR}"
 fi
 cp "${OUTPUT_DIR}/${BINARY_NAME}" "${DEPLOY_DIR}/"
 chmod +x "${DEPLOY_DIR}/${BINARY_NAME}"
