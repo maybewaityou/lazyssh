@@ -41,8 +41,19 @@ func (sd *ServerDetails) build() {
 		SetBorder(true).
 		SetTitle(" Details ").
 		SetTitleAlign(tview.AlignCenter).
-		SetBorderColor(tcell.GetColor("#292e42")).
-		SetTitleColor(tcell.GetColor("#7dcfff"))
+		SetBorderColor(tcell.GetColor(colorBorder)).
+		SetTitleColor(tcell.GetColor(colorTitle))
+}
+
+// detailLabelWidth is the screen-column width every "label:" is padded to, so
+// the value column lines up across every row of the details panel.
+const detailLabelWidth = 14
+
+// detailField renders one details row: a dimmed "label:" padded to
+// detailLabelWidth, then the value in primary color. Tags bypass this helper
+// because their chips carry their own colors.
+func detailField(label, value string) string {
+	return padTagged("  ["+colorSecondary+"]"+label+":[-]", detailLabelWidth) + "[" + colorPrimary + "]" + value + "[-]\n"
 }
 
 // renderTagChips builds colored tag chips for details view.
@@ -52,172 +63,160 @@ func renderTagChips(tags []string) string {
 	}
 	chips := make([]string, 0, len(tags))
 	for _, t := range tags {
-		chips = append(chips, fmt.Sprintf("[black:#7aa2f7] %s [-:-:-]", t))
+		chips = append(chips, fmt.Sprintf("[black:%s] %s [-:-:-]", colorAccent, t))
 	}
 	return strings.Join(chips, " ")
 }
 
+type detailFieldEntry struct {
+	name  string
+	value string
+}
+
+type detailGroup struct {
+	name   string
+	fields []detailFieldEntry
+}
+
+// serverDetailGroups projects the SSH config fields that carry explicit values
+// onto logical groups, in display order. Callers render only groups with at
+// least one non-empty field, keeping the panel compact.
+func serverDetailGroups(server domain.Server) []detailGroup {
+	return []detailGroup{
+		{name: "Connection & Proxy", fields: []detailFieldEntry{
+			{"ProxyJump", server.ProxyJump},
+			{"ProxyCommand", server.ProxyCommand},
+			{"RemoteCommand", server.RemoteCommand},
+			{"RequestTTY", server.RequestTTY},
+			{"SessionType", server.SessionType},
+			{"ConnectTimeout", server.ConnectTimeout},
+			{"ConnectionAttempts", server.ConnectionAttempts},
+			{"BindAddress", server.BindAddress},
+			{"BindInterface", server.BindInterface},
+			{"AddressFamily", server.AddressFamily},
+			{"ExitOnForwardFailure", server.ExitOnForwardFailure},
+			{"IPQoS", server.IPQoS},
+			{"CanonicalizeHostname", server.CanonicalizeHostname},
+			{"CanonicalDomains", server.CanonicalDomains},
+			{"CanonicalizeFallbackLocal", server.CanonicalizeFallbackLocal},
+			{"CanonicalizeMaxDots", server.CanonicalizeMaxDots},
+			{"CanonicalizePermittedCNAMEs", server.CanonicalizePermittedCNAMEs},
+			{"ServerAliveInterval", server.ServerAliveInterval},
+			{"ServerAliveCountMax", server.ServerAliveCountMax},
+			{"Compression", server.Compression},
+			{"TCPKeepAlive", server.TCPKeepAlive},
+			{"BatchMode", server.BatchMode},
+			{"ControlMaster", server.ControlMaster},
+			{"ControlPath", server.ControlPath},
+			{"ControlPersist", server.ControlPersist},
+		}},
+		{name: "Authentication", fields: []detailFieldEntry{
+			{"PubkeyAuthentication", server.PubkeyAuthentication},
+			{"PubkeyAcceptedAlgorithms", server.PubkeyAcceptedAlgorithms},
+			{"HostbasedAcceptedAlgorithms", server.HostbasedAcceptedAlgorithms},
+			{"PasswordAuthentication", server.PasswordAuthentication},
+			{"PreferredAuthentications", server.PreferredAuthentications},
+			{"IdentitiesOnly", server.IdentitiesOnly},
+			{"AddKeysToAgent", server.AddKeysToAgent},
+			{"IdentityAgent", server.IdentityAgent},
+			{"KbdInteractiveAuthentication", server.KbdInteractiveAuthentication},
+			{"NumberOfPasswordPrompts", server.NumberOfPasswordPrompts},
+		}},
+		{name: "Forwarding", fields: []detailFieldEntry{
+			{"ForwardAgent", server.ForwardAgent},
+			{"ForwardX11", server.ForwardX11},
+			{"ForwardX11Trusted", server.ForwardX11Trusted},
+			{"LocalForward", strings.Join(server.LocalForward, ", ")},
+			{"RemoteForward", strings.Join(server.RemoteForward, ", ")},
+			{"DynamicForward", strings.Join(server.DynamicForward, ", ")},
+			{"ClearAllForwardings", server.ClearAllForwardings},
+			{"GatewayPorts", server.GatewayPorts},
+		}},
+		{name: "Security & Cryptography", fields: []detailFieldEntry{
+			{"StrictHostKeyChecking", server.StrictHostKeyChecking},
+			{"CheckHostIP", server.CheckHostIP},
+			{"FingerprintHash", server.FingerprintHash},
+			{"UserKnownHostsFile", server.UserKnownHostsFile},
+			{"HostKeyAlgorithms", server.HostKeyAlgorithms},
+			{"Ciphers", server.Ciphers},
+			{"MACs", server.MACs},
+			{"KexAlgorithms", server.KexAlgorithms},
+			{"VerifyHostKeyDNS", server.VerifyHostKeyDNS},
+			{"UpdateHostKeys", server.UpdateHostKeys},
+			{"HashKnownHosts", server.HashKnownHosts},
+			{"VisualHostKey", server.VisualHostKey},
+		}},
+		{name: "Environment & Execution", fields: []detailFieldEntry{
+			{"LocalCommand", server.LocalCommand},
+			{"PermitLocalCommand", server.PermitLocalCommand},
+			{"EscapeChar", server.EscapeChar},
+			{"SendEnv", strings.Join(server.SendEnv, ", ")},
+			{"SetEnv", strings.Join(server.SetEnv, ", ")},
+		}},
+		{name: "Debugging", fields: []detailFieldEntry{
+			{"LogLevel", server.LogLevel},
+		}},
+	}
+}
+
 func (sd *ServerDetails) UpdateServer(server domain.Server) {
+	sd.TextView.SetText(renderServerDetails(server))
+}
+
+// renderServerDetails produces the details panel text for one server. Pure
+// function (no tview state) so the layout is unit-testable directly.
+func renderServerDetails(server domain.Server) string {
 	lastSeen := server.LastSeen.Format("2006-01-02 15:04:05")
 	if server.LastSeen.IsZero() {
 		lastSeen = "Never"
 	}
 	serverKey := strings.Join(server.IdentityFiles, ", ")
-
 	pinnedStr := "true"
 	if server.PinnedAt.IsZero() {
 		pinnedStr = "false"
 	}
-	tagsText := renderTagChips(server.Tags)
-
-	// Basic information
-	aliasText := strings.Join(server.Aliases, ", ")
-
-	userText := server.User
-
-	hostText := server.Host
-
 	portText := fmt.Sprintf("%d", server.Port)
 	if server.Port == 0 {
 		portText = ""
 	}
 
-	text := fmt.Sprintf(
-		"[#7dcfff::b]%s[-]\n\n[#7dcfff::b]Basic Settings:[-]\n  Host: [#c0caf5]%s[-]\n  User: [#c0caf5]%s[-]\n  Port: [#c0caf5]%s[-]\n  Key:  [#c0caf5]%s[-]\n  Tags: %s\n  Pinned: [#c0caf5]%s[-]\n  Last SSH: %s\n  SSH Count: [#c0caf5]%d[-]\n",
-		aliasText, hostText, userText, portText,
-		serverKey, tagsText, pinnedStr,
-		lastSeen, server.SSHCount)
+	var b strings.Builder
+	b.WriteString("[" + colorAccent + "::b]" + strings.Join(server.Aliases, ", ") + "[-]\n\n")
+	b.WriteString("[" + colorTitle + "::b]Basic Settings[-]\n")
+	b.WriteString(detailField("Host", server.Host))
+	b.WriteString(detailField("User", server.User))
+	b.WriteString(detailField("Port", portText))
+	b.WriteString(detailField("Key", serverKey))
+	// Tags render as colored chips, so they bypass detailField's primary-color wrap.
+	b.WriteString(padTagged("  ["+colorSecondary+"]Tags:[-]", detailLabelWidth) + renderTagChips(server.Tags) + "\n")
+	b.WriteString(detailField("Pinned", pinnedStr))
+	b.WriteString(detailField("Last SSH", lastSeen))
+	b.WriteString(detailField("SSH Count", fmt.Sprintf("%d", server.SSHCount)))
 
-	// Advanced settings section (only show non-empty fields)
-	// Organized by logical grouping for better readability
-	type fieldEntry struct {
-		name  string
-		value string
-	}
-
-	type fieldGroup struct {
-		name   string
-		fields []fieldEntry
-	}
-
-	// Create field groups for better organization and future extensibility
-	groups := []fieldGroup{
-		{
-			name: "Connection & Proxy",
-			fields: []fieldEntry{
-				{"ProxyJump", server.ProxyJump},
-				{"ProxyCommand", server.ProxyCommand},
-				{"RemoteCommand", server.RemoteCommand},
-				{"RequestTTY", server.RequestTTY},
-				{"SessionType", server.SessionType},
-				{"ConnectTimeout", server.ConnectTimeout},
-				{"ConnectionAttempts", server.ConnectionAttempts},
-				{"BindAddress", server.BindAddress},
-				{"BindInterface", server.BindInterface},
-				{"AddressFamily", server.AddressFamily},
-				{"ExitOnForwardFailure", server.ExitOnForwardFailure},
-				{"IPQoS", server.IPQoS},
-				{"CanonicalizeHostname", server.CanonicalizeHostname},
-				{"CanonicalDomains", server.CanonicalDomains},
-				{"CanonicalizeFallbackLocal", server.CanonicalizeFallbackLocal},
-				{"CanonicalizeMaxDots", server.CanonicalizeMaxDots},
-				{"CanonicalizePermittedCNAMEs", server.CanonicalizePermittedCNAMEs},
-				{"ServerAliveInterval", server.ServerAliveInterval},
-				{"ServerAliveCountMax", server.ServerAliveCountMax},
-				{"Compression", server.Compression},
-				{"TCPKeepAlive", server.TCPKeepAlive},
-				{"BatchMode", server.BatchMode},
-				{"ControlMaster", server.ControlMaster},
-				{"ControlPath", server.ControlPath},
-				{"ControlPersist", server.ControlPersist},
-			},
-		},
-		{
-			name: "Authentication",
-			fields: []fieldEntry{
-				{"PubkeyAuthentication", server.PubkeyAuthentication},
-				{"PubkeyAcceptedAlgorithms", server.PubkeyAcceptedAlgorithms},
-				{"HostbasedAcceptedAlgorithms", server.HostbasedAcceptedAlgorithms},
-				{"PasswordAuthentication", server.PasswordAuthentication},
-				{"PreferredAuthentications", server.PreferredAuthentications},
-				{"IdentitiesOnly", server.IdentitiesOnly},
-				{"AddKeysToAgent", server.AddKeysToAgent},
-				{"IdentityAgent", server.IdentityAgent},
-				{"KbdInteractiveAuthentication", server.KbdInteractiveAuthentication},
-				{"NumberOfPasswordPrompts", server.NumberOfPasswordPrompts},
-			},
-		},
-		{
-			name: "Forwarding",
-			fields: []fieldEntry{
-				{"ForwardAgent", server.ForwardAgent},
-				{"ForwardX11", server.ForwardX11},
-				{"ForwardX11Trusted", server.ForwardX11Trusted},
-				{"LocalForward", strings.Join(server.LocalForward, ", ")},
-				{"RemoteForward", strings.Join(server.RemoteForward, ", ")},
-				{"DynamicForward", strings.Join(server.DynamicForward, ", ")},
-				{"ClearAllForwardings", server.ClearAllForwardings},
-				{"GatewayPorts", server.GatewayPorts},
-			},
-		},
-		{
-			name: "Security & Cryptography",
-			fields: []fieldEntry{
-				{"StrictHostKeyChecking", server.StrictHostKeyChecking},
-				{"CheckHostIP", server.CheckHostIP},
-				{"FingerprintHash", server.FingerprintHash},
-				{"UserKnownHostsFile", server.UserKnownHostsFile},
-				{"HostKeyAlgorithms", server.HostKeyAlgorithms},
-				{"Ciphers", server.Ciphers},
-				{"MACs", server.MACs},
-				{"KexAlgorithms", server.KexAlgorithms},
-				{"VerifyHostKeyDNS", server.VerifyHostKeyDNS},
-				{"UpdateHostKeys", server.UpdateHostKeys},
-				{"HashKnownHosts", server.HashKnownHosts},
-				{"VisualHostKey", server.VisualHostKey},
-			},
-		},
-		{
-			name: "Environment & Execution",
-			fields: []fieldEntry{
-				{"LocalCommand", server.LocalCommand},
-				{"PermitLocalCommand", server.PermitLocalCommand},
-				{"EscapeChar", server.EscapeChar},
-				{"SendEnv", strings.Join(server.SendEnv, ", ")},
-				{"SetEnv", strings.Join(server.SetEnv, ", ")},
-			},
-		},
-		{
-			name: "Debugging",
-			fields: []fieldEntry{
-				{"LogLevel", server.LogLevel},
-			},
-		},
-	}
-
-	// Build advanced settings text without group labels for cleaner display
-	hasAdvanced := false
-	advancedText := "\n[#7dcfff::b]Advanced Settings:[-]\n"
-
-	for _, group := range groups {
-		for _, field := range group.fields {
-			if field.value != "" {
-				hasAdvanced = true
-				advancedText += fmt.Sprintf("  %s: [#c0caf5]%s[-]\n", field.name, field.value)
+	// Advanced settings: render each non-empty group under its own header so the
+	// (large) SSH config surface stays scannable, mirroring lazytmux's details.
+	for _, group := range serverDetailGroups(server) {
+		hasValue := false
+		for _, f := range group.fields {
+			if f.value != "" {
+				hasValue = true
+				break
+			}
+		}
+		if !hasValue {
+			continue
+		}
+		b.WriteString("\n[" + colorTitle + "::b]" + group.name + "[-]\n")
+		for _, f := range group.fields {
+			if f.value != "" {
+				b.WriteString(detailField(f.name, f.value))
 			}
 		}
 	}
 
-	if hasAdvanced {
-		text += advancedText
-	}
-
-	// Commands list
-	text += "\n[#7dcfff::b]Commands:[-]\n  Enter: SSH connect\n  f: Port forward\n  x: Stop forwarding\n  c: Copy SSH command\n  g: Ping server\n  r: Refresh list\n  a: Add new server\n  e: Edit entry\n  t: Edit tags\n  d: Delete entry\n  p: Pin/Unpin"
-
-	sd.TextView.SetText(text)
+	return b.String()
 }
 
 func (sd *ServerDetails) ShowEmpty() {
-	sd.TextView.SetText("No servers match the current filter.")
+	sd.TextView.SetText("[" + colorSecondary + "]No servers match the current filter.[-]")
 }

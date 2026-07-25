@@ -92,6 +92,9 @@ func (t *tui) handleGlobalKeys(event *tcell.EventKey) *tcell.EventKey {
 	case 'k':
 		t.handleNavigateUp()
 		return nil
+	case '?':
+		t.openHelp()
+		return nil
 	}
 
 	if event.Key() == tcell.KeyEnter {
@@ -585,6 +588,46 @@ func (t *tui) refreshServerList() {
 
 func (t *tui) returnToMain() {
 	t.app.SetRoot(t.root, true)
+}
+
+// openHelp shows the key-binding reference as a centered modal. HelpModal is
+// built per open and discarded on close (no struct field needed). ?, Esc or q
+// close it and return focus to the server list.
+func (t *tui) openHelp() {
+	query := ""
+	if t.searchBar != nil {
+		query = t.searchBar.InputField.GetText()
+	}
+	help := NewHelpModal(t.sortMode.String(), query)
+
+	flex := tview.NewFlex().
+		AddItem(nil, 0, 1, false).
+		AddItem(tview.NewFlex().SetDirection(tview.FlexRow).
+			AddItem(nil, 1, 0, false).
+			AddItem(help, 0, 1, true).
+			AddItem(nil, 1, 0, false), 64, 0, true).
+		AddItem(nil, 0, 1, false)
+
+	flex.SetInputCapture(func(e *tcell.EventKey) *tcell.EventKey {
+		switch {
+		case e.Key() == tcell.KeyESC, e.Rune() == '?', e.Rune() == 'q':
+			t.closeHelp()
+			return nil
+		}
+		return e
+	})
+
+	t.app.SetRoot(flex, true)
+	t.app.SetFocus(help.focus)
+}
+
+// closeHelp restores the main layout after the help modal and returns focus to
+// the server list.
+func (t *tui) closeHelp() {
+	t.returnToMain()
+	if t.serverList != nil {
+		t.app.SetFocus(t.serverList)
+	}
 }
 
 // showStatusTemp displays a temporary message in the status bar (default green) and then restores the default text.

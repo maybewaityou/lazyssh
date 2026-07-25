@@ -32,3 +32,19 @@ const (
 									   \______/
 `
 )
+
+// Tokyo Night palette — centralized so theme tweaks touch one place. Used by
+// the footer, help panel and details view; legacy files keep their inline hex
+// for now to limit diff size.
+const (
+	colorBorder    = "#292e42"
+	colorTitle     = "#7dcfff"
+	colorPrimary   = "#c0caf5"
+	colorSecondary = "#565f89"
+	colorAccent    = "#7aa2f7"
+	colorGreen     = "#9ece6a"
+	colorYellow    = "#e0af68"
+	colorPurple    = "#bb9af7"
+	colorCyan      = "#7dcfff"
+	colorRed       = "#f7768e"
+)

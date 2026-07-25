@@ -73,17 +73,16 @@ func cellPad(s string, width int) string {
 	return s + strings.Repeat(" ", width-w)
 }
 
-func pinnedIcon(pinnedAt time.Time) string {
-	// Use emojis for a nicer UI; combined with cellPad to keep widths consistent in tview.
-	if pinnedAt.IsZero() {
-		return "📡" // not pinned
-	}
-	return "📌" // pinned
-}
-
 func formatServerLine(s domain.Server) (primary, secondary string) {
-	icon := cellPad(pinnedIcon(s.PinnedAt), 2)
-	// forwarding column after Host/IP
+	// pin column: 📌 (green) leads when pinned so the pinned state catches the
+	// eye first, followed by the constant 📡 anchor; a 2-cell placeholder keeps
+	// the columns aligned on unpinned rows. Both emojis are 2 cells wide.
+	mark := "  "
+	if !s.PinnedAt.IsZero() {
+		mark = "[" + colorGreen + "]📌[-]"
+	}
+	pin := mark + "📡"
+	// forwarding column (SSH-specific): Ⓕ when a forward is active for this alias.
 	fGlyph := ""
 	isFwd := IsForwarding != nil && IsForwarding(s.Alias)
 	if isFwd {
@@ -91,10 +90,13 @@ func formatServerLine(s domain.Server) (primary, secondary string) {
 	}
 	fCol := cellPad(fGlyph, 2)
 	if isFwd {
-		fCol = "[#9ece6a]" + fCol + "[-]"
+		fCol = "[" + colorGreen + "]" + fCol + "[-]"
 	}
-	// Use a consistent color for alias; host/IP fixed width; then forwarding column
-	primary = fmt.Sprintf("%s [#c0caf5::b]%-12s[-] [#565f89]%-18s[-] %s [#414868]Last SSH: %s[-]  %s", icon, s.Alias, s.Host, fCol, humanizeDuration(s.LastSeen), renderTagBadgesForList(s.Tags))
+	// Leading space gives the pin column a left margin so it isn't flush against
+	// the list border — lazytmux's rows get this from their marker column; we
+	// have no marker, so add it explicitly.
+	primary = fmt.Sprintf(" %s [#c0caf5::b]%-12s[-] [#565f89]%-18s[-] %s [#414868]Last SSH: %s[-]  %s",
+		pin, s.Alias, s.Host, fCol, humanizeDuration(s.LastSeen), renderTagBadgesForList(s.Tags))
 	secondary = ""
 	return
 }

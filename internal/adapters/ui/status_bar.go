@@ -19,8 +19,22 @@ import (
 	"github.com/rivo/tview"
 )
 
+// DefaultStatusText is the footer hint line: the high-frequency keys, plus a
+// pointer to the full reference (?). Less-frequent actions (forward / stop /
+// copy / ping / tags / sort) live behind ? so the single-line footer stays
+// readable. toast recovery (showStatusTempColor) calls this by name, so keep the
+// name stable when editing the contents.
 func DefaultStatusText() string {
-	return "[#7dcfff]↑↓[-] Navigate  • [#7dcfff]Enter[-] SSH  • [#7dcfff]f[-] Forward  • [#7dcfff]x[-] Stop Forward  • [#7dcfff]c[-] Copy SSH  • [#7dcfff]a[-] Add  • [#7dcfff]e[-] Edit  • [#7dcfff]g[-] Ping  • [#7dcfff]d[-] Delete  • [#7dcfff]p[-] Pin/Unpin  • [#7dcfff]/[-] Search  • [#7dcfff]q[-] Quit"
+	k := colorCyan
+	return "[" + k + "]↑↓[-] Navigate  • " +
+		"[" + k + "]Enter[-] SSH  • " +
+		"[" + k + "]a[-] Add  • " +
+		"[" + k + "]e[-] Edit  • " +
+		"[" + k + "]d[-] Delete  • " +
+		"[" + k + "]p[-] Pin  • " +
+		"[" + k + "]/[-] Search  • " +
+		"[" + k + "]?[-] Help  • " +
+		"[" + k + "]q[-] Quit"
 }
 
 func NewStatusBar() *tview.TextView {
