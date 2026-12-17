@@ -39,9 +39,9 @@ $(LOCALBIN):
 	mkdir -p $(LOCALBIN)
 
 # Tool versions
-GOLANGCI_LINT_VERSION ?= v1.64.2
-GOFUMPT_VERSION ?= v0.7.0
-STATICCHECK_VERSION ?= 2024.1.1
+GOLANGCI_LINT_VERSION ?= v2.16.0
+GOFUMPT_VERSION ?= v0.12.0
+STATICCHECK_VERSION ?= v0.8.2
 
 # Tool binaries
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint
@@ -70,7 +70,7 @@ tools: golangci-lint gofumpt staticcheck ## Install all development tools
 .PHONY: golangci-lint
 golangci-lint: $(GOLANGCI_LINT) ## Download golangci-lint locally if necessary
 $(GOLANGCI_LINT): $(LOCALBIN)
-	$(call go-install-tool,$(GOLANGCI_LINT),github.com/golangci/golangci-lint/cmd/golangci-lint,$(GOLANGCI_LINT_VERSION))
+	$(call go-install-tool,$(GOLANGCI_LINT),github.com/golangci/golangci-lint/v2/cmd/golangci-lint,$(GOLANGCI_LINT_VERSION))
 
 .PHONY: gofumpt
 gofumpt: $(GOFUMPT) ## Download gofumpt locally if necessary

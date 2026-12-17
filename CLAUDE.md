@@ -54,7 +54,7 @@ internal/logger/                → Zap-based logger → ~/.lazyssh/lazyssh.log
 - **License header**: Every `.go` file must have the Apache 2.0 copyright header (enforced by `goheader` linter). The header template is in `.golangci.yml`.
 - **Linting**: 30+ linters configured in `.golangci.yml` including gocritic, gosec, revive, staticcheck. Run `make lint` before committing.
 - **PR titles**: Must follow semantic format — allowed types: `feat`, `fix`, `improve`, `refactor`, `revert`, `test`, `ci`, `docs`, `chore`. Optional scopes: `ui`, `cli`, `config`, `parser`.
-- **Go version**: 1.24.6
+- **Go version**: 1.27.5
 
 ## Release
 

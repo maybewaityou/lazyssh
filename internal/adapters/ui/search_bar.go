@@ -45,13 +45,13 @@ func (s *SearchBar) build() {
 		SetBorderColor(tcell.GetColor("#292e42")).
 		SetTitleColor(tcell.GetColor("#7dcfff"))
 
-	s.InputField.SetChangedFunc(func(text string) {
+	s.SetChangedFunc(func(text string) {
 		if s.onSearch != nil {
 			s.onSearch(text)
 		}
 	})
 
-	s.InputField.SetDoneFunc(func(key tcell.Key) {
+	s.SetDoneFunc(func(key tcell.Key) {
 		if key == tcell.KeyEsc || key == tcell.KeyEnter {
 			if s.onEscape != nil {
 				s.onEscape()
@@ -59,7 +59,7 @@ func (s *SearchBar) build() {
 		}
 	})
 
-	s.InputField.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
+	s.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		//nolint:exhaustive // We only handle arrow keys and pass through others
 		switch event.Key() {
 		case tcell.KeyDown:

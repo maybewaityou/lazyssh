@@ -484,35 +484,35 @@ func (sf *ServerForm) formatDetailedHelp(help *FieldHelp) string {
 	}
 
 	// Title with field name and separator below
-	b.WriteString(fmt.Sprintf("[yellow::b]📖 %s[-::-]\n", help.Field))
+	fmt.Fprintf(&b, "[yellow::b]📖 %s[-::-]\n", help.Field)
 	b.WriteString("[#292e42]" + strings.Repeat("─", separatorWidth) + "[-]\n\n")
 
 	// Description - needs escaping as it might contain brackets
-	b.WriteString(fmt.Sprintf("%s\n\n", escapeForTview(help.Description)))
+	fmt.Fprintf(&b, "%s\n\n", escapeForTview(help.Description))
 
 	// Syntax - needs escaping as it often contains brackets like [user@]
 	if help.Syntax != "" {
 		b.WriteString("[cyan]Syntax:[-] ")
-		b.WriteString(fmt.Sprintf("%s\n\n", escapeForTview(help.Syntax)))
+		fmt.Fprintf(&b, "%s\n\n", escapeForTview(help.Syntax))
 	}
 
 	// Examples - needs escaping as they might contain special characters
 	if len(help.Examples) > 0 {
 		b.WriteString("[cyan]Examples:[-]\n")
 		for _, ex := range help.Examples {
-			b.WriteString(fmt.Sprintf("  • %s\n", escapeForTview(ex)))
+			fmt.Fprintf(&b, "  • %s\n", escapeForTview(ex))
 		}
 		b.WriteString("\n")
 	}
 
 	// Default value - already processed by formatDefaultValue, no additional escaping needed
 	if help.Default != "" {
-		b.WriteString(fmt.Sprintf("[dim]Default: %s[-]\n", help.Default))
+		fmt.Fprintf(&b, "[dim]Default: %s[-]\n", help.Default)
 	}
 
 	// Version info - unlikely to contain brackets, but escape for safety
 	if help.Since != "" {
-		b.WriteString(fmt.Sprintf("[dim]Available since: %s[-]\n", escapeForTview(help.Since)))
+		fmt.Fprintf(&b, "[dim]Available since: %s[-]\n", escapeForTview(help.Since))
 	}
 
 	return b.String()
@@ -523,7 +523,7 @@ func (sf *ServerForm) formatDetailedHelp(help *FieldHelp) string {
 
 func (sf *ServerForm) setupKeyboardShortcuts() {
 	// Set input capture for the main flex container
-	sf.Flex.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
+	sf.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
 		// Help panel is always visible - no toggle needed
 
 		// Check for Ctrl key combinations with regular keys
@@ -888,7 +888,7 @@ func (sf *ServerForm) createAlgorithmAutocomplete(suggestions []string) func(str
 		for _, s := range suggestions {
 			if searchTerm == "" || matchesSequence(strings.ToLower(s), strings.ToLower(searchTerm)) {
 				// Build the complete text with the suggestion
-				newWords := make([]string, len(words)-1)
+				newWords := make([]string, len(words)-1, len(words))
 				copy(newWords, words[:len(words)-1])
 				newWords = append(newWords, prefix+s)
 				filtered = append(filtered, strings.Join(newWords, ","))
@@ -2090,7 +2090,7 @@ func (sf *ServerForm) serversDiffer(a, b domain.Server) bool {
 				differs = true
 			}
 		case reflect.Array, reflect.Chan, reflect.Func, reflect.Interface,
-			reflect.Map, reflect.Ptr, reflect.Struct, reflect.UnsafePointer, reflect.Invalid:
+			reflect.Map, reflect.Pointer, reflect.Struct, reflect.UnsafePointer, reflect.Invalid:
 			// For these types, use reflect.DeepEqual
 			if !reflect.DeepEqual(fieldA.Interface(), fieldB.Interface()) {
 				differs = true

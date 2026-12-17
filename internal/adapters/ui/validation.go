@@ -244,7 +244,7 @@ func validatePort(value string) error {
 
 // validateConnectTimeout validates connection timeout
 func validateConnectTimeout(value string) error {
-	if value == "" || value == "none" {
+	if value == "" || value == "none" { //nolint:goconst // "none" disables the timeout, unrelated to sessionTypeNone
 		return nil
 	}
 	timeout, err := strconv.Atoi(value)

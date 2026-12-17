@@ -156,6 +156,7 @@ func (s *serverService) SetPinned(alias string, pinned bool) error {
 // SSH starts an interactive SSH session to the given alias using the system's ssh client.
 func (s *serverService) SSH(alias string) error {
 	s.logger.Infow("ssh start", "alias", alias)
+	// #nosec G204 -- ssh is a fixed binary and alias is passed as a separate argument without a shell
 	cmd := exec.Command("ssh", alias)
 	cmd.Stdin = os.Stdin
 	cmd.Stdout = os.Stdout
@@ -344,6 +345,7 @@ func resolveSSHDestination(alias string) (string, int, bool) {
 	if alias == "" {
 		return "", 0, false
 	}
+	// #nosec G204 -- ssh is a fixed binary and alias is passed as a separate argument without a shell
 	cmd := exec.Command("ssh", "-G", alias)
 	out, err := cmd.Output()
 	if err != nil {

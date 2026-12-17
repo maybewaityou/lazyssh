@@ -215,9 +215,9 @@ func (sd *ServerDetails) UpdateServer(server domain.Server) {
 	// Commands list
 	text += "\n[#7dcfff::b]Commands:[-]\n  Enter: SSH connect\n  f: Port forward\n  x: Stop forwarding\n  c: Copy SSH command\n  g: Ping server\n  r: Refresh list\n  a: Add new server\n  e: Edit entry\n  t: Edit tags\n  d: Delete entry\n  p: Pin/Unpin"
 
-	sd.TextView.SetText(text)
+	sd.SetText(text)
 }
 
 func (sd *ServerDetails) ShowEmpty() {
-	sd.TextView.SetText("No servers match the current filter.")
+	sd.SetText("No servers match the current filter.")
 }
