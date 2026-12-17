@@ -4,7 +4,7 @@ set -euo pipefail
 
 BINARY_NAME="lazyssh"
 OUTPUT_DIR="./bin"
-DEPLOY_DIR="$HOME/Desktop/MeePwn/tools"
+DEPLOY_DIR="$HOME/.local/bin"
 
 # Colors
 GREEN='\033[0;32m'
